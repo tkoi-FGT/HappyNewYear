@@ -122,10 +122,12 @@ function noise(d,f,v,at=0){
 }
 const bell=(at=0)=>[110,220,331,443,590].forEach((f,i)=>tone(f,5-i*.7,.2/(i+1),'sine',at));
 const koto=()=>[587,659,880,988,1175,1319].forEach((f,i)=>tone(f,1.6,.1,'triangle',i*.22));
+const stampSe=new Audio('assets/kotsuzumi.mp3');stampSe.preload='auto';stampSe.volume=.9;
+const kotsuzumi=()=>setTimeout(()=>{stampSe.currentTime=0;stampSe.play().catch(()=>{})},1150);
 
 $('start').onclick=()=>{
   try{ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
-  initMusic();play(0);
+  initMusic();play(0);stampSe.muted=true;stampSe.play().then(()=>{stampSe.pause();stampSe.currentTime=0;stampSe.muted=false}).catch(()=>{stampSe.muted=false});
   $('intro').style.opacity=0;setTimeout(()=>$('intro').hidden=true,650);
   setTimeout(()=>$('intro').style.display='none',650);
 };
@@ -211,7 +213,7 @@ function show(){
 ${pick(['富士のように高く','鷹のように大きく','茄子のように実り多く','初日の出のように明るく','松のようにまっすぐ','梅のように凛と','鶴のように優雅に','亀のように長く','金雲のように輝いて'])}
 ${pick(['願い事の叶う一年に','福の舞い込む一年に','笑顔あふれる一年に','飛躍の一年に','実り豊かな一年に','良き出会いに恵まれる一年に','心穏やかに過ごせる一年に','健康に恵まれる一年に','仕事の花開く一年に','金運の巡る一年に','学びの実る一年に','愛に満ちる一年に','運気の上がる一年に','希望の叶う一年に','喜びの重なる一年に','幸せの訪れる一年に','挑戦の実を結ぶ一年に','穏やかな日々の続く一年に','夢へ近づく一年に','人の縁に恵まれる一年に','災い遠ざかる一年に','財の巡る一年に','才の花開く一年に','毎日が祝いのような一年に'])}
 なりますように`;
-  $('text').textContent=greeting;$('text').classList.remove('stamped');void $('text').offsetWidth;$('text').classList.add('stamped');$('msg').style.display='flex';if(cur)setVol(cur,.35,1.5);guide.textContent='';koto();gold();
+  $('text').textContent=greeting;$('text').classList.remove('stamped');void $('text').offsetWidth;$('text').classList.add('stamped');$('msg').style.display='flex';if(cur)setVol(cur,.35,1.5);guide.textContent='';koto();kotsuzumi();gold();
 }
 $('nasuImg').onclick=show;
 $('nasuImg').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show()}};
