@@ -71,6 +71,10 @@ h1{font-family:"Yuji Boku","Yuji Syuku",serif;font-weight:400}
 #guide{font-size:1.15rem}
 input,button{font-size:1.15rem}
 h1{font-size:clamp(3rem,16vw,6rem)!important;letter-spacing:.16em!important;text-indent:.16em!important;white-space:nowrap}
+.soundChoice{display:flex;gap:10px}
+.soundChoice button{background:transparent;color:#e8dcc0;padding:9px 22px;opacity:.65}
+.soundChoice button[aria-pressed="true"]{background:#a8291c;color:#fff;opacity:1}
+#soundToggle{position:fixed;top:14px;right:14px;z-index:10;display:none;background:#120c0acc;color:#f5ead2;padding:8px 16px;font-size:.95rem}
 </style>
 </head>
 <body>
@@ -80,8 +84,12 @@ h1{font-size:clamp(3rem,16vw,6rem)!important;letter-spacing:.16em!important;text
   <div class="lede">掛け軸をひらいて<br>今年の言葉を受け取る</div>
   <input id="name" value="あなた" onfocus="setTimeout(()=>this.select())" maxlength="12" placeholder="お名前（空欄でもOK）" aria-label="お名前">
   <button id="start">前に座る</button>
-  <small>音が出ます</small>
+  <div class="soundChoice" role="group" aria-label="音の有無">
+    <button id="soundOn" aria-pressed="true">音あり</button>
+    <button id="soundOff" aria-pressed="false">音なし</button>
+  </div>
 </div>
+<button id="soundToggle" aria-pressed="true">音あり</button>
 <main id="room">
   <div id="scroll">
     <div class="rod"></div>
@@ -106,15 +114,15 @@ h1{font-size:clamp(3rem,16vw,6rem)!important;letter-spacing:.16em!important;text
 const $=id=>document.getElementById(id);
 const paper=$('paper'),art=$('art'),rod=$('bottom'),guide=$('guide'),fly=$('hawkFly');
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let ac,p=0,done=false,startY=null,startP=0,last=0,greeting='';
+let ac,p=0,done=false,startY=null,startP=0,last=0,greeting='',soundOn=true,started=false,desiredTrack=null;
 function tone(f,d,v=.15,type='sine',at=0,to){
-  if(!ac)return;const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();
+  if(!ac||!soundOn)return;const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();
   o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);
   o.connect(g).connect(out());o.start(t);o.stop(t+d);
 }
 function noise(d,f,v,at=0){
-  if(!ac)return;const b=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),a=b.getChannelData(0);
+  if(!ac||!soundOn)return;const b=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),a=b.getChannelData(0);
   for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/a.length);
   const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();
   s.buffer=b;fl.type='bandpass';fl.frequency.value=f;g.gain.value=v;
@@ -123,11 +131,23 @@ function noise(d,f,v,at=0){
 const bell=(at=0)=>[110,220,331,443,590].forEach((f,i)=>tone(f,5-i*.7,.2/(i+1),'sine',at));
 const koto=()=>[587,659,880,988,1175,1319].forEach((f,i)=>tone(f,1.6,.1,'triangle',i*.22));
 const stampSe=new Audio('assets/kotsuzumi.mp3');stampSe.preload='auto';stampSe.volume=.9;
-const kotsuzumi=()=>setTimeout(()=>{stampSe.currentTime=0;stampSe.play().catch(()=>{})},1150);
+const kotsuzumi=()=>setTimeout(()=>{if(!soundOn)return;stampSe.currentTime=0;stampSe.play().catch(()=>{})},1150);
 
+function setSound(on){
+  soundOn=on;
+  $('soundOn').setAttribute('aria-pressed',on);$('soundOff').setAttribute('aria-pressed',!on);
+  $('soundToggle').textContent=on?'音あり':'音なし';$('soundToggle').setAttribute('aria-pressed',on);
+  if(!started)return;
+  if(on){if(ac)ac.resume();initMusic();if(desiredTrack!==null)play(desiredTrack)}
+  else{if(bus){bus.gain.setTargetAtTime(0,ac.currentTime,.02);bus=null}stopMusic(.2);stampSe.pause()}
+}
+$('soundOn').onclick=()=>setSound(true);
+$('soundOff').onclick=()=>setSound(false);
+$('soundToggle').onclick=()=>setSound(!soundOn);
 $('start').onclick=()=>{
+  started=true;$('soundToggle').style.display='block';
   try{ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
-  initMusic();play(0);stampSe.muted=true;stampSe.play().then(()=>{stampSe.pause();stampSe.currentTime=0;stampSe.muted=false}).catch(()=>{stampSe.muted=false});
+  if(soundOn){initMusic();play(0);stampSe.muted=true;stampSe.play().then(()=>{stampSe.pause();stampSe.currentTime=0;stampSe.muted=false}).catch(()=>{stampSe.muted=false})}else desiredTrack=0;
   $('intro').style.opacity=0;setTimeout(()=>$('intro').hidden=true,650);
   setTimeout(()=>$('intro').style.display='none',650);
 };
@@ -149,6 +169,7 @@ function setVol(m,v,sec){
   else m.a.volume=v;
 }
 function initMusic(){
+  if(music.length)return;
   music=[1,2,3].map(i=>{
     const a=new Audio('bgm'+i+'.m4a'),m={a};a.preload='auto';a.loop=i!==2;
     if(ac&&location.protocol.startsWith('http')){m.g=ac.createGain();m.g.gain.value=0;ac.createMediaElementSource(a).connect(m.g).connect(ac.destination)}
@@ -158,6 +179,7 @@ function initMusic(){
 }
 function stopMusic(sec){const m=cur;if(!m)return;cur=null;setVol(m,0,sec);setTimeout(()=>{if(cur!==m)m.a.pause()},sec*1000)}
 function play(i){
+  desiredTrack=i;if(!soundOn)return;
   stopMusic(.8);const m=music[i];if(!m)return;cur=m;
   m.a.muted=false;m.a.currentTime=0;m.a.play().catch(()=>{});setVol(m,VOL[i],i===2?.05:.8);
 }
