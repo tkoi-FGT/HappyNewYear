@@ -62,7 +62,9 @@ button{background:#a8291c;color:#fff;cursor:pointer}
 @keyframes in{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0)}}
 .fleck{position:fixed;top:-12px;width:8px;height:8px;background:#f6cf6a;z-index:6;pointer-events:none}
 #text{font-size:clamp(1.1rem,4.8vw,1.4rem)!important}
-#text::after{font-family:"Yuji Syuku",serif}
+#text::after{font-family:"Yuji Syuku",serif;opacity:0;transform:rotate(-4deg);mix-blend-mode:multiply;box-shadow:inset 0 0 6px #0006}
+#text.stamped::after{animation:stamp .55s cubic-bezier(.2,1.4,.4,1) .85s both}
+@keyframes stamp{0%{opacity:0;transform:scale(2.1) rotate(-16deg)}55%{opacity:1;transform:scale(.92) rotate(-3deg)}75%{transform:scale(1.04) rotate(-4.5deg)}100%{opacity:.94;transform:scale(1) rotate(-4deg)}}
 h1{font-family:"Yuji Boku","Yuji Syuku",serif;font-weight:400}
 .seal{font-family:"Yuji Boku","Yuji Syuku",serif;font-size:1.25rem}
 .lede{font-size:1.15rem}
@@ -206,10 +208,10 @@ function show(){
   greeting=`${n==='あなた'?'あなたへ':n+'さん'}
 あけまして
 おめでとうございます
-${pick(['富士のように高く','鷹のように大きく','茄子のように実り多く'])}
-${pick(['願いが届く一年に','笑顔あふれる一年に','飛躍の一年に','福の舞い込む一年に'])}
+${pick(['富士のように高く','鷹のように大きく','茄子のように実り多く','初日の出のように明るく','松のようにまっすぐ','梅のように凛と','鶴のように優雅に','亀のように長く','金雲のように輝いて'])}
+${pick(['願い事の叶う一年に','福の舞い込む一年に','笑顔あふれる一年に','飛躍の一年に','実り豊かな一年に','良き出会いに恵まれる一年に','心穏やかに過ごせる一年に','健康に恵まれる一年に','仕事の花開く一年に','金運の巡る一年に','学びの実る一年に','愛に満ちる一年に','運気の上がる一年に','希望の叶う一年に','喜びの重なる一年に','幸せの訪れる一年に','挑戦の実を結ぶ一年に','穏やかな日々の続く一年に','夢へ近づく一年に','人の縁に恵まれる一年に','災い遠ざかる一年に','財の巡る一年に','才の花開く一年に','毎日が祝いのような一年に'])}
 なりますように`;
-  $('text').textContent=greeting;$('msg').style.display='flex';if(cur)setVol(cur,.35,1.5);guide.textContent='';koto();gold();
+  $('text').textContent=greeting;$('text').classList.remove('stamped');void $('text').offsetWidth;$('text').classList.add('stamped');$('msg').style.display='flex';if(cur)setVol(cur,.35,1.5);guide.textContent='';koto();gold();
 }
 $('nasuImg').onclick=show;
 $('nasuImg').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show()}};
