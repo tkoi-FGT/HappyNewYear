@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>初夢絵巻 ― 新年の挨拶</title>
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Kaisei+Tokumin:wght@500;800&family=Yuji+Syuku&family=Zen+Old+Mincho:wght@700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:radial-gradient(ellipse at 50% 35%,#3a2b22,#120c0a 75%);color:#f5ead2;font-family:"Zen Old Mincho",serif;transition:filter .3s}
+#room{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;--w:min(86vw,calc(62vh * .652),380px)}
+#scroll{width:var(--w);position:relative;transition:transform 1.2s}
+.rod{height:16px;margin:0 -12px;border-radius:8px;background:linear-gradient(#e2b96a,#7a4f1d);position:relative;z-index:2}
+#paper{height:0;overflow:hidden;background:#223a5e;padding:0 10px;box-shadow:0 20px 50px #000a}
+#art{position:relative;width:100%;height:calc((var(--w) - 20px) * 1.533);overflow:hidden;background:#1b2440}
+#painting{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.5) saturate(.65);transition:filter 3.4s ease}
+.risen #painting{filter:brightness(1.02) saturate(1.05)}
+#night{position:absolute;inset:0;background:linear-gradient(#0a1030cc,#1b244099 55%,#0d152acc);transition:opacity 3.4s ease;pointer-events:none}
+.risen #night{opacity:0}
+#glow{position:absolute;left:50%;top:48%;width:130%;aspect-ratio:1;transform:translate(-50%,-50%) scale(.35);background:radial-gradient(circle,#ffe9b0d9,#ffb35c66 38%,transparent 68%);opacity:0;transition:opacity 3.4s ease,transform 3.4s ease;pointer-events:none;mix-blend-mode:screen}
+.risen #glow{opacity:.85;transform:translate(-50%,-50%) scale(1)}
+#sunLayer{position:absolute;inset:0;pointer-events:none}
+#foreground{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.5) saturate(.65);transition:filter 3.4s ease;pointer-events:none}
+.risen #foreground{filter:brightness(1.02) saturate(1.05)}
+#sun{position:absolute;left:50%;top:47.5%;width:21.5%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,118%);background:radial-gradient(circle at 50% 42%,#f2603c,#dd3a22 62%,#c72e1b);box-shadow:0 0 42px 14px #ffb35c88,0 0 110px 46px #ff8a4d44;transition:transform 3.4s cubic-bezier(.22,.61,.28,1)}
+#sun::after{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-linear-gradient(97deg,#ffffff14 0 2px,transparent 2px 5px);mix-blend-mode:overlay}
+.risen #sun{transform:translate(-50%,-50%)}
+#bottom{touch-action:none;cursor:grab;height:24px;border-radius:12px}
+#bottom:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #ffd36b;outline-offset:3px}
+#guide{min-height:3em;text-align:center;letter-spacing:.14em;margin:14px 16px 0;line-height:1.6}
+#intro{position:fixed;inset:0;z-index:9;background:#0d0908;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px;transition:opacity .6s}
+h1{font-family:"Kaisei Tokumin",serif;font-weight:800;font-size:clamp(3.4rem,17vw,5.6rem);line-height:1.15;letter-spacing:.32em;text-indent:.32em;margin:0;color:#f3cd74;text-shadow:0 2px 24px #000}
+.seal{display:inline-block;background:#a8291c;color:#f8efd9;font-size:.95rem;letter-spacing:.3em;text-indent:.3em;padding:.45em .7em;border-radius:4px;box-shadow:0 2px 10px #000a}
+.lede{letter-spacing:.22em;line-height:2;color:#e8dcc0}
+input,button{font:inherit;font-size:1.05rem;padding:12px 20px;border-radius:6px;border:1px solid #b9914c}
+input{background:#f5ead2;color:#221;text-align:center;width:min(280px,80vw)}
+button{background:#a8291c;color:#fff;cursor:pointer}
+#hawkFly{position:fixed;left:0;top:0;width:520px;z-index:5;pointer-events:none;opacity:0}
+#hawkFly img{width:100%;display:block;filter:drop-shadow(0 18px 28px #0009)}
+#hawkFly.flap img{animation:flap .3s ease-in-out infinite alternate}
+@keyframes flap{to{transform:scaleY(.9) rotate(-1.2deg)}}
+#hawkImg{position:absolute;left:-5%;top:1%;width:57%;opacity:0;transform:translateY(-14px) scale(.97);transition:opacity 1s ease,transform 1s ease;filter:drop-shadow(0 10px 16px #0008);pointer-events:none}
+.landed #hawkImg{opacity:1;transform:none}
+#nasuImg{position:absolute;right:4%;bottom:3%;width:25%;opacity:0;transform:translateY(-80px) rotate(-8deg);transition:opacity .5s ease,transform .8s cubic-bezier(.3,1.6,.5,1);cursor:pointer;filter:drop-shadow(0 14px 18px #000a)}
+.landed #nasuImg{opacity:1;transform:rotate(-4deg);animation:nasuGlow 1.8s ease-in-out 2.4s infinite}
+#nasuImg:focus-visible{outline:3px solid #ffd36b;outline-offset:3px}
+.wl,.wr{transform-origin:100px 70px}
+.flap .wl{animation:fl .28s ease-in-out infinite alternate}
+.flap .wr{animation:fr .28s ease-in-out infinite alternate}
+@keyframes fl{to{transform:rotate(-24deg) scaleY(.6)}}
+@keyframes fr{to{transform:rotate(24deg) scaleY(.6)}}
+#hawk,#nasu{opacity:0;transition:opacity 1s}
+#nasu{transform:translateY(-80px);transition:.8s cubic-bezier(.3,1.7,.5,1);cursor:pointer}
+.landed #hawk{opacity:1}.landed #nasu{opacity:1;transform:none;animation:nasuGlow 1.8s ease-in-out 2.4s infinite}
+@keyframes nasuGlow{50%{filter:drop-shadow(0 0 7px #ffd36b)}}
+#msg{position:fixed;inset:0;z-index:7;background:#0d090899;backdrop-filter:blur(2px);display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px}
+#text{font-family:"Yuji Syuku",serif!important;position:relative;writing-mode:vertical-rl;background:linear-gradient(160deg,#faf2de,#f1e3c4);color:#2a1c14;padding:34px 30px;height:min(62vh,430px);line-height:2.15;letter-spacing:.16em;border:1px solid #b9914c;outline:5px double #b9914c;outline-offset:-12px;box-shadow:0 24px 60px #000c;white-space:pre-line;font-size:clamp(1rem,4.2vw,1.25rem);animation:in 1.1s both}
+#text::after{content:"迎春";position:absolute;left:14px;bottom:14px;background:#a8291c;color:#f8efd9;font-size:.72rem;letter-spacing:.25em;padding:.5em .35em;border-radius:3px}
+@keyframes in{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0)}}
+.fleck{position:fixed;top:-12px;width:8px;height:8px;background:#f6cf6a;z-index:6;pointer-events:none}
+#text{font-size:clamp(1.1rem,4.8vw,1.4rem)!important}
+#text::after{font-family:"Yuji Syuku",serif}
+h1{font-family:"Yuji Syuku",serif!important;font-weight:400!important}
+h1{font-size:clamp(2.4rem,13vw,4.6rem)!important;letter-spacing:.16em!important;text-indent:.16em!important;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="intro">
+  <div class="seal">迎春</div>
+  <h1>初夢絵巻</h1>
+  <div class="lede">掛け軸をひらいて<br>今年の言葉を受け取る</div>
+  <input id="name" value="あなた" onfocus="setTimeout(()=>this.select())" maxlength="12" placeholder="お名前（空欄でもOK）" aria-label="お名前">
+  <button id="start">前に座る</button>
+  <small>音が出ます</small>
+</div>
+<main id="room">
+  <div id="scroll">
+    <div class="rod"></div>
+    <div id="paper">
+<div id="art">
+<img id="painting" alt="" src="assets/painting.jpg">
+<div id="sunLayer"><div id="sun"></div></div><img id="foreground" alt="" src="assets/foreground.webp"><div id="night"></div><div id="glow"></div>
+<img id="hawkImg" alt="" src="assets/hawk-perched.webp">
+<img id="nasuImg" alt="茄子" role="button" tabindex="0" aria-label="茄子をひらく" src="assets/nasu.webp">
+</div>
+    </div>
+    <div class="rod" id="bottom" role="button" tabindex="0" aria-label="掛け軸をひらく"></div>
+  </div>
+  <p id="guide" aria-live="polite">下の軸を指でつまんで、下へ引いてください</p>
+</main>
+<div id="hawkFly" aria-hidden="true"><img alt="" src="assets/hawk-fly.webp"></div>
+<div id="msg">
+  <div id="text"></div>
+  <div><button id="save">画像で保存</button> <button id="again">もう一度</button></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const paper=$('paper'),art=$('art'),rod=$('bottom'),guide=$('guide'),fly=$('hawkFly');
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let ac,p=0,done=false,startY=null,startP=0,last=0,greeting='';
+function tone(f,d,v=.15,type='sine',at=0,to){
+  if(!ac)return;const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g).connect(out());o.start(t);o.stop(t+d);
+}
+function noise(d,f,v,at=0){
+  if(!ac)return;const b=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),a=b.getChannelData(0);
+  for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/a.length);
+  const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();
+  s.buffer=b;fl.type='bandpass';fl.frequency.value=f;g.gain.value=v;
+  s.connect(fl).connect(g).connect(out());s.start(ac.currentTime+at);
+}
+const bell=(at=0)=>[110,220,331,443,590].forEach((f,i)=>tone(f,5-i*.7,.2/(i+1),'sine',at));
+const koto=()=>[587,659,880,988,1175,1319].forEach((f,i)=>tone(f,1.6,.1,'triangle',i*.22));
+
+$('start').onclick=()=>{
+  try{ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+  initMusic();play(0);
+  $('intro').style.opacity=0;setTimeout(()=>$('intro').hidden=true,650);
+  setTimeout(()=>$('intro').style.display='none',650);
+};
+function set(v){
+  p=Math.max(0,Math.min(1,v));
+  paper.style.height=p*art.getBoundingClientRect().height+'px';
+  if(Math.abs(p-last)>.045){noise(.1,2500,.18);last=p}
+  if(p>=.96&&!done)open();
+}
+rod.onpointerdown=e=>{if(done)return;startY=e.clientY;startP=p;rod.setPointerCapture(e.pointerId)};
+rod.onpointermove=e=>{if(startY!==null&&!done)set(startP+(e.clientY-startY)*2/art.getBoundingClientRect().height)};
+rod.onpointerup=rod.onpointercancel=()=>startY=null;
+rod.onkeydown=e=>{if(!done&&['Enter',' ','ArrowDown'].includes(e.key)){e.preventDefault();set(p+.25)}};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let bus,music=[],cur=null;
+const VOL=[.55,.6,.65];
+function setVol(m,v,sec){
+  if(m.g){const t=ac.currentTime;m.g.gain.cancelScheduledValues(t);m.g.gain.setValueAtTime(m.g.gain.value,t);m.g.gain.linearRampToValueAtTime(v,t+sec)}
+  else m.a.volume=v;
+}
+function initMusic(){
+  music=[1,2,3].map(i=>{
+    const a=new Audio('bgm'+i+'.m4a'),m={a};a.preload='auto';a.loop=i!==2;
+    if(ac&&location.protocol.startsWith('http')){m.g=ac.createGain();m.g.gain.value=0;ac.createMediaElementSource(a).connect(m.g).connect(ac.destination)}
+    if(i>1){a.muted=true;a.play().then(()=>{if(cur!==m)a.pause();a.muted=false}).catch(()=>{a.muted=false})}
+    return m;
+  });
+}
+function stopMusic(sec){const m=cur;if(!m)return;cur=null;setVol(m,0,sec);setTimeout(()=>{if(cur!==m)m.a.pause()},sec*1000)}
+function play(i){
+  stopMusic(.8);const m=music[i];if(!m)return;cur=m;
+  m.a.muted=false;m.a.currentTime=0;m.a.play().catch(()=>{});setVol(m,VOL[i],i===2?.05:.8);
+}
+
+function out(){if(!bus){bus=ac.createGain();bus.connect(ac.destination)}return bus}
+function hush(){if(bus){bus.gain.setTargetAtTime(0,ac.currentTime,.02);bus=null}stopMusic(.08)}
+async function open(){
+  done=true;paper.style.transition='height .5s';set(1);noise(.4,500,.6);
+  guide.textContent='';play(1);
+  await wait(350);art.classList.add('risen');
+  [0,.9,1.65,2.25,2.7,3.05].forEach(t=>{tone(120,.5,.4,'sine',t,50)});
+  await wait(2950);bell();
+  await wait(500);
+  [0,.3,.55].forEach(t=>noise(.3,350,.9,t));
+  await wait(850);hush();await wait(400);play(2);await soar();
+  art.classList.add('landed');
+  setTimeout(()=>{if($('msg').style.display!=='flex')guide.textContent='茄子に、さわってみてください'},2600);
+}
+async function soar(){
+  if(calm||!fly.animate)return;
+  fly.style.opacity=1;fly.classList.add('flap');
+  const r=art.getBoundingClientRect(),W=innerWidth,H=innerHeight;
+  const at=(x,y,s,rot=0)=>`translate(${x-260}px,${y-136}px) scale(${s}) rotate(${rot}deg)`;
+  const big=Math.max(W/380,2.4);
+  tone(2900,.9,.12,'sawtooth',.1,1700);
+  [.15,.45,.75,1.05,1.35].forEach(t=>noise(.3,300,1,t));
+  const a=fly.animate([
+    {transform:at(r.left+r.width/2,r.top+r.height*.4,.1),opacity:0},
+    {transform:at(r.left+r.width/2,r.top+r.height*.4,.6),opacity:1,offset:.2},
+    {transform:at(W/2,H/2,big),opacity:1,offset:.55},
+    {transform:at(W/2,H/2,big*1.15),opacity:1,offset:.66},
+    {transform:at(W*1.2,-H*.2,big*.6,25),opacity:1,offset:.85},
+    {transform:at(r.left+r.width*.24,r.top+r.height*.15,r.width/620),opacity:1}
+  ],{duration:2400,easing:'ease-in-out'});
+  setTimeout(()=>{document.body.style.filter='brightness(1.7)';setTimeout(()=>document.body.style.filter='',220)},1350);
+  await a.finished;fly.classList.remove('flap');fly.style.opacity=0;
+}
+function gold(){
+  if(calm)return;
+  for(let i=0;i<40;i++){
+    const f=document.createElement('i');f.className='fleck';f.style.left=Math.random()*100+'vw';document.body.append(f);
+    f.animate([{transform:'none'},{transform:`translate(${Math.random()*80-40}px,105vh) rotate(${Math.random()*900}deg)`}],
+      {duration:2500+Math.random()*3000,delay:Math.random()*1200,fill:'backwards'}).onfinish=()=>f.remove();
+  }
+}
+const pick=a=>a[Math.random()*a.length|0];
+function show(){
+  if(!art.classList.contains('landed'))return;
+  const n=$('name').value.trim()||'あなた';
+  greeting=`${n==='あなた'?'あなたへ':n+'さん'}
+あけまして
+おめでとうございます
+${pick(['富士のように高く','鷹のように大きく','茄子のように実り多く'])}
+${pick(['願いが届く一年に','笑顔あふれる一年に','飛躍の一年に','福の舞い込む一年に'])}
+なりますように`;
+  $('text').textContent=greeting;$('msg').style.display='flex';if(cur)setVol(cur,.35,1.5);guide.textContent='';koto();gold();
+}
+$('nasuImg').onclick=show;
+$('nasuImg').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show()}};
+$('again').onclick=()=>location.reload();
+$('save').onclick=async()=>{
+  const img=new Image();img.src=$('painting').src;await img.decode();
+  const c=document.createElement('canvas');c.width=900;c.height=1680;const x=c.getContext('2d');
+  x.fillStyle='#f8efd9';x.fillRect(0,0,900,1680);
+  const sc=Math.max(900/img.width,1380/img.height),w=img.width*sc,h=img.height*sc;
+  x.drawImage(img,(900-w)/2,(1380-h)/2,w,h);
+  x.beginPath();x.arc(450,656,97,0,7);x.fillStyle='#dd3a22';x.fill();
+  const fg=new Image();fg.src=$('foreground').src;await fg.decode();x.drawImage(fg,(900-w)/2,(1380-h)/2,w,h);
+  for(const [id,dx,dy,dw] of [['hawkImg',-45,14,513],['nasuImg',650,1010,225]]){
+    const im2=new Image();im2.src=$(id).src;await im2.decode();
+    x.drawImage(im2,dx,dy,dw,dw*im2.height/im2.width);
+  }
+  x.fillStyle='#2a1c14';x.textAlign='center';
+  const l=greeting.split('\n');
+  await document.fonts.load('46px "Yuji Syuku"',greeting+'、');x.font='46px "Yuji Syuku",serif';x.fillText(l[0]+'、'+l[1]+l[2],450,1460,860);
+  x.font='42px "Yuji Syuku",serif';x.fillText(l[3]+'、'+l[4]+l[5],450,1550,860);
+  const a=document.createElement('a');a.download='hatsuyume.png';a.href=c.toDataURL('image/png');a.click();
+};
+addEventListener('resize',()=>set(p));
+</script>
+</body>
+</html>
